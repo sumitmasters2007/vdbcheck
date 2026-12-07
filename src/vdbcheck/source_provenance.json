@@ -1,0 +1,7 @@
+{
+  "origin": "November 22 reference kit",
+  "run_lab_sha256": "b8eeaaa9c33e53939c4d3e43556f2824a2710dad65fae531f8839923f872bf94",
+  "oracle_sha256": "bfda20f9d1fe82613351f876b0225fdda898c2f7643d3d77fc3094ba680973fd",
+  "extracted_entity": "MemoryBackend class, body unchanged",
+  "extracted_class_file_sha256": "519b665676441221cee7fc20eb06a8f54c2ff3c476305fb20c1d3460bbd4405a"
+}

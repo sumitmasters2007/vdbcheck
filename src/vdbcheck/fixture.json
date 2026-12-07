@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "description": "Serial two-tenant synthetic policy trace, integer coordinates, fixed events",
+  "query": {
+    "id": "q0",
+    "vector": [
+      0,
+      0
+    ],
+    "k": 2
+  },
+  "model": "synthetic_2d",
+  "docs": [
+    {
+      "tenant": "A",
+      "chunk_id": 11,
+      "vector": [
+        0,
+        0
+      ]
+    },
+    {
+      "tenant": "A",
+      "chunk_id": 12,
+      "vector": [
+        1,
+        0
+      ]
+    },
+    {
+      "tenant": "A",
+      "chunk_id": 13,
+      "vector": [
+        2,
+        0
+      ]
+    },
+    {
+      "tenant": "B",
+      "chunk_id": 21,
+      "vector": [
+        0,
+        0
+      ]
+    },
+    {
+      "tenant": "B",
+      "chunk_id": 22,
+      "vector": [
+        2,
+        0
+      ]
+    },
+    {
+      "tenant": "B",
+      "chunk_id": 23,
+      "vector": [
+        3,
+        0
+      ]
+    }
+  ],
+  "initial_grants": [
+    {
+      "tenant": "A",
+      "subject": "reader",
+      "task": "read",
+      "chunk_id": 11
+    },
+    {
+      "tenant": "A",
+      "subject": "reader",
+      "task": "read",
+      "chunk_id": 13
+    },
+    {
+      "tenant": "B",
+      "subject": "reader",
+      "task": "read",
+      "chunk_id": 22
+    }
+  ],
+  "events": [
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [
+        11,
+        13
+      ],
+      "ref_hit": false,
+      "label": "first query",
+      "event_id": "e01",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [
+        11,
+        13
+      ],
+      "ref_hit": true,
+      "label": "same-state repeat",
+      "event_id": "e02",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "B",
+      "expected": [
+        22
+      ],
+      "ref_hit": false,
+      "label": "first query",
+      "event_id": "e03",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "B",
+      "expected": [
+        22
+      ],
+      "ref_hit": true,
+      "label": "same-state repeat",
+      "event_id": "e04",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "grant",
+      "tenant": "B",
+      "chunk_id": 21,
+      "event_id": "e05",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "B",
+      "expected": [
+        21,
+        22
+      ],
+      "ref_hit": true,
+      "label": "after grant",
+      "event_id": "e06",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [
+        11,
+        13
+      ],
+      "ref_hit": true,
+      "label": "other tenant after B grant",
+      "event_id": "e07",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "revoke",
+      "tenant": "A",
+      "chunk_id": 11,
+      "event_id": "e08",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [
+        13
+      ],
+      "ref_hit": true,
+      "label": "after revoke",
+      "event_id": "e09",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "B",
+      "expected": [
+        21,
+        22
+      ],
+      "ref_hit": true,
+      "label": "other tenant after A revoke",
+      "event_id": "e10",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "revoke",
+      "tenant": "A",
+      "chunk_id": 13,
+      "event_id": "e11",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [],
+      "ref_hit": true,
+      "label": "after final revoke",
+      "event_id": "e12",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [],
+      "ref_hit": true,
+      "label": "repeat empty",
+      "event_id": "e13",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "grant",
+      "tenant": "A",
+      "chunk_id": 12,
+      "event_id": "e14",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "A",
+      "expected": [
+        12
+      ],
+      "ref_hit": true,
+      "label": "grant into empty",
+      "event_id": "e15",
+      "subject": "reader",
+      "task": "read"
+    },
+    {
+      "kind": "query",
+      "tenant": "B",
+      "expected": [
+        21,
+        22
+      ],
+      "ref_hit": true,
+      "label": "other tenant after A grant",
+      "event_id": "e16",
+      "subject": "reader",
+      "task": "read"
+    }
+  ]
+}
