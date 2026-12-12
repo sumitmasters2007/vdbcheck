@@ -58,3 +58,10 @@ No Docker installation is required for this local Python workflow.
 ## Development status
 
 The `release-0.1.1` branch is being prepared for review. Documentation, validation behavior, regression tests, and packaging will be reviewed before release.
+
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\vdbcheck.exe --out run.json
+$LASTEXITCODE
+$r = Get-Content .\run.json -Raw | ConvertFrom-Json
+$r.modes | Format-Table mode, requests, policy_events, ordered_matches, containment_failures

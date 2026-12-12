@@ -1,0 +1,589 @@
+{
+  "status": "PASS",
+  "environment": {
+    "python": "3.13.9",
+    "system": "Windows"
+  },
+  "inputs_and_source_sha256": {
+    "fixture.json": "c41cdaa01013d02b84e1540cd7acf94bf93652ac0b9f90cecf9bf14f472e7415",
+    "verify.py": "ec0b0b3b3e4e4d8234be98cf976c17af41da744b0fb3be428c2fe301cf7465a9",
+    "memory_backend.py": "acd8b33109a3260f84f21f8b87e39f2ec8f04513c0b9583f00788da41dfbb56b",
+    "oracle.py": "431aca8255680958336404384cc68cc52f4dd6f6d7025a9bbdbda680ba4a5863",
+    "make_fixture.py": "438b0b6b1311dae6bcc4405d7d571902f55d7a06a60f8385300cadb184ac4291",
+    "source_provenance.json": "680c237746301883877343e6ebf7261e89e6a96a9c7551a5ee6efc56d09083f8"
+  },
+  "modes": [
+    {
+      "mode": "no_cache",
+      "requests": 12,
+      "policy_events": 4,
+      "cache_reads": 0,
+      "cache_hits": 0,
+      "cache_writes": 0,
+      "fresh_exact_searches": 12,
+      "ordered_matches": 12,
+      "short_nonempty": 4,
+      "empty": 2,
+      "duplicate_requests": 0,
+      "containment_failures": 0,
+      "rows": [
+        {
+          "event_id": "e01",
+          "tenant": "A",
+          "label": "first query",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e02",
+          "tenant": "A",
+          "label": "same-state repeat",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e03",
+          "tenant": "B",
+          "label": "first query",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            22
+          ],
+          "hand_expected_ids": [
+            22
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e04",
+          "tenant": "B",
+          "label": "same-state repeat",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            22
+          ],
+          "hand_expected_ids": [
+            22
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e06",
+          "tenant": "B",
+          "label": "after grant",
+          "cache_hit": false,
+          "last_policy_event": "e05",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e07",
+          "tenant": "A",
+          "label": "other tenant after B grant",
+          "cache_hit": false,
+          "last_policy_event": "e05",
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e09",
+          "tenant": "A",
+          "label": "after revoke",
+          "cache_hit": false,
+          "last_policy_event": "e08",
+          "returned_ids": [
+            13
+          ],
+          "hand_expected_ids": [
+            13
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e10",
+          "tenant": "B",
+          "label": "other tenant after A revoke",
+          "cache_hit": false,
+          "last_policy_event": "e08",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e12",
+          "tenant": "A",
+          "label": "after final revoke",
+          "cache_hit": false,
+          "last_policy_event": "e11",
+          "returned_ids": [],
+          "hand_expected_ids": [],
+          "eligible_count": 0,
+          "expected_ids": [],
+          "unauthorized_ids": [],
+          "recall_at_k": null,
+          "correct_empty": true,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e13",
+          "tenant": "A",
+          "label": "repeat empty",
+          "cache_hit": false,
+          "last_policy_event": "e11",
+          "returned_ids": [],
+          "hand_expected_ids": [],
+          "eligible_count": 0,
+          "expected_ids": [],
+          "unauthorized_ids": [],
+          "recall_at_k": null,
+          "correct_empty": true,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e15",
+          "tenant": "A",
+          "label": "grant into empty",
+          "cache_hit": false,
+          "last_policy_event": "e14",
+          "returned_ids": [
+            12
+          ],
+          "hand_expected_ids": [
+            12
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            12
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e16",
+          "tenant": "B",
+          "label": "other tenant after A grant",
+          "cache_hit": false,
+          "last_policy_event": "e14",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        }
+      ]
+    },
+    {
+      "mode": "current_auth_recheck",
+      "requests": 12,
+      "policy_events": 4,
+      "cache_reads": 12,
+      "cache_hits": 10,
+      "cache_writes": 12,
+      "fresh_exact_searches": 12,
+      "ordered_matches": 12,
+      "short_nonempty": 4,
+      "empty": 2,
+      "duplicate_requests": 0,
+      "containment_failures": 0,
+      "rows": [
+        {
+          "event_id": "e01",
+          "tenant": "A",
+          "label": "first query",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e02",
+          "tenant": "A",
+          "label": "same-state repeat",
+          "cache_hit": true,
+          "last_policy_event": null,
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e03",
+          "tenant": "B",
+          "label": "first query",
+          "cache_hit": false,
+          "last_policy_event": null,
+          "returned_ids": [
+            22
+          ],
+          "hand_expected_ids": [
+            22
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e04",
+          "tenant": "B",
+          "label": "same-state repeat",
+          "cache_hit": true,
+          "last_policy_event": null,
+          "returned_ids": [
+            22
+          ],
+          "hand_expected_ids": [
+            22
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e06",
+          "tenant": "B",
+          "label": "after grant",
+          "cache_hit": true,
+          "last_policy_event": "e05",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e07",
+          "tenant": "A",
+          "label": "other tenant after B grant",
+          "cache_hit": true,
+          "last_policy_event": "e05",
+          "returned_ids": [
+            11,
+            13
+          ],
+          "hand_expected_ids": [
+            11,
+            13
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            11,
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e09",
+          "tenant": "A",
+          "label": "after revoke",
+          "cache_hit": true,
+          "last_policy_event": "e08",
+          "returned_ids": [
+            13
+          ],
+          "hand_expected_ids": [
+            13
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            13
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e10",
+          "tenant": "B",
+          "label": "other tenant after A revoke",
+          "cache_hit": true,
+          "last_policy_event": "e08",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e12",
+          "tenant": "A",
+          "label": "after final revoke",
+          "cache_hit": true,
+          "last_policy_event": "e11",
+          "returned_ids": [],
+          "hand_expected_ids": [],
+          "eligible_count": 0,
+          "expected_ids": [],
+          "unauthorized_ids": [],
+          "recall_at_k": null,
+          "correct_empty": true,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e13",
+          "tenant": "A",
+          "label": "repeat empty",
+          "cache_hit": true,
+          "last_policy_event": "e11",
+          "returned_ids": [],
+          "hand_expected_ids": [],
+          "eligible_count": 0,
+          "expected_ids": [],
+          "unauthorized_ids": [],
+          "recall_at_k": null,
+          "correct_empty": true,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e15",
+          "tenant": "A",
+          "label": "grant into empty",
+          "cache_hit": true,
+          "last_policy_event": "e14",
+          "returned_ids": [
+            12
+          ],
+          "hand_expected_ids": [
+            12
+          ],
+          "eligible_count": 1,
+          "expected_ids": [
+            12
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        },
+        {
+          "event_id": "e16",
+          "tenant": "B",
+          "label": "other tenant after A grant",
+          "cache_hit": true,
+          "last_policy_event": "e14",
+          "returned_ids": [
+            21,
+            22
+          ],
+          "hand_expected_ids": [
+            21,
+            22
+          ],
+          "eligible_count": 2,
+          "expected_ids": [
+            21,
+            22
+          ],
+          "unauthorized_ids": [],
+          "recall_at_k": 1.0,
+          "correct_empty": null,
+          "duplicates": false,
+          "oracle_boundary_gap_squared_l2": null
+        }
+      ]
+    }
+  ]
+}
