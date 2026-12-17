@@ -1,67 +1,99 @@
-# VectorDB reference checker
+# vdbcheck 0.1.1
 
-Private test build 0.1.0. The `vdbcheck --out installed_run.json` command runs a bundled synthetic scenario with 12 queries, two tenants and four permission changes in each mode. Python 3.10 or later is required. The checker uses the Python standard library.
+When access to chunk 11 is revoked, does it disappear from the next answer?
+This offline Python example checks the ordered IDs returned by an in-memory
+search against a separate reference calculation and hand-written answers.
 
-A passing run shows 12 ordered matches and zero containment failures for each of `no_cache` and `current_auth_recheck`. The recheck mode repeats the exact search even on a cache hit. The JSON includes per-query IDs, cache observations, input and source fingerprints, and the Python version. The fixture covers serial, in-memory behavior.
+| Tenant A | Expected outcome |
+| --- | --- |
+| e07, before revocation | `[11, 13]` |
+| e08 | Revoke access to 11 |
+| e09, next query | `[13]` |
+| e12 and e13, after revoking 13 too | `[]` |
 
-# vdbcheck
+At e09 a hypothetical answer of `[13, 11]` would recover the one eligible ID
+while also returning a revoked ID. Inspect the whole answer, including order,
+duplicates, containment and correct empty results.
 
-## Overview
+## Run a pass, an intentional failure and a recovery
 
-vdbcheck is a Python-based validation tool for evaluating vector database retrieval behavior against expected results and validation rules.
+Use Python 3.10+ in an empty folder. Download the wheel, `order_e01.json` and
+`SHA256SUMS.txt` from [the GitHub release](https://github.com/sumitmasters2007/vdbcheck/releases/tag/v0.1.1).
+Compare both SHA-256 values to the matching filenames before installation.
+The example needs no database, Docker, model, credentials or runtime downloads.
 
-## Example
-
-The included example demonstrates the validation workflow:
-
-- Loading the example dataset and validation configuration.
-- Evaluating retrieval results against expected results.
-- Checking whether the observed results satisfy the configured validation criteria.
-- Producing a validation report.
-
-## Requirements
-
-- Python 3.10 or later
-- Project source files and included example fixtures
-
-## Running locally without Docker
-
-Open PowerShell in the repository root directory.
-
-Create a virtual environment:
+### Windows PowerShell
 
 ```powershell
-py -3 -m venv .venv
+Get-FileHash .\*.whl, .\order_e01.json -Algorithm SHA256 | Format-List
+Get-Content .\SHA256SUMS.txt
 ```
 
-Activate it:
+If the hashes match, run one line at a time. Stop if the printed exit differs.
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+py -3 -m venv env
+.\env\Scripts\python.exe -m pip install --no-index --no-deps .\vdbcheck-0.1.1-py3-none-any.whl
+$cli = ".\env\Scripts\vdbcheck.exe"
+& $cli --out run.json
+$LASTEXITCODE  # 0
+Copy-Item run.json pass.json
+& $cli --fixture order_e01.json --out run.json
+$LASTEXITCODE  # 1 is expected
+Copy-Item run.json fail.json
+(Get-Content fail.json -Raw | ConvertFrom-Json).failure
+& $cli --out run.json
+$LASTEXITCODE  # 0
+foreach ($file in "pass.json","fail.json","run.json") { Get-Content $file -Raw | ConvertFrom-Json | Select-Object status,run_id }
 ```
 
-Install the project:
+### Linux or macOS
 
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -e .
+Compare `sha256sum *.whl order_e01.json` (macOS: `shasum -a 256 *.whl order_e01.json`)
+with `cat SHA256SUMS.txt`. On a match, run in an interactive shell.
+
+```sh
+python3 -m venv env
+env/bin/python -m pip install --no-index --no-deps ./vdbcheck-0.1.1-py3-none-any.whl
+env/bin/vdbcheck --out run.json
+echo $?  # 0
+cp run.json pass.json
+env/bin/vdbcheck --fixture order_e01.json --out run.json
+echo $?  # 1 is expected
+cp run.json fail.json
+cat fail.json
+env/bin/vdbcheck --out run.json
+echo $?  # 0
+grep -E '"(status|run_id)"' pass.json fail.json run.json
 ```
 
-Check the command-line interface:
+### Read the JSON
 
-```powershell
-vdbcheck --help
-```
+The three reports should show PASS, FAIL, PASS with three distinct `run_id`
+values matching the corresponding console lines. For e01 the test changes
+the hand-written order to `[13, 11]`. The implementation and oracle both
+return `[11, 13]`. Look under `failure` for `mode` (`no_cache`),
+`event_id`, `reason`, `returned_ids`, `oracle_ids` and `hand_expected_ids`.
+Each normal run has 12 queries, 4 changes, 12 ordered matches, 2 empty
+answers and 0 containment failures per mode. Look under `modes[].rows`.
+The first mode is `no_cache`. In `current_auth_recheck`, 10 cache hits
+still lead to 12 exact searches in total. No speedup is inferred.
 
-No Docker installation is required for this local Python workflow.
+Use a writable, dedicated output path with an existing parent. Do not share
+it between parallel processes. A successful result needs exit 0, a fresh
+matching run ID and a final PASS. Invalid arguments, interrupted execution or
+a write error can leave an old, absent or RUNNING report. Treat that as inconclusive.
 
-## Development status
+## Scope and reproducibility
 
-The `release-0.1.1` branch is being prepared for review. Documentation, validation behavior, regression tests, and packaging will be reviewed before release.
+The fixed synthetic trace has six chunks, two tenants, integer 2D coordinates,
+one top-2 query and sixteen serial events. The manifest checks event identity,
+order and selected fields as well as fingerprints of fixed inputs. The
+`--fixture` flag accepts test copies of this scenario only. There is no live
+pgvector or Redis adapter, approximate index, concurrency test or production
+assurance claim. See [contribution and test instructions](CONTRIBUTING.md).
+Report reproducible issues with synthetic data only.
 
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\vdbcheck.exe --out run.json
-$LASTEXITCODE
-$r = Get-Content .\run.json -Raw | ConvertFrom-Json
-$r.modes | Format-Table mode, requests, policy_events, ordered_matches, containment_failures
+## License
+
+[MIT](LICENSE). Keep the copyright and permission notice with redistributed copies or substantial portions.

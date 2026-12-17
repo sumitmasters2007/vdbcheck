@@ -179,3 +179,11 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Local test reports and backups
+*.bak
+/run.json
+/two_tenant_observed.json
+/installed_run.json
+/checks-*/
+/verification-*/
