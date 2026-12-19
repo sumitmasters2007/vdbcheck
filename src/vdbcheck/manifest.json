@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "fields": [
+    "event_id",
+    "kind",
+    "tenant",
+    "subject",
+    "task",
+    "chunk_id",
+    "ref_hit"
+  ],
+  "fixed_inputs": {
+    "docs": "3ee0b1cf19ae1a3ba87bab09fba0b8dcef88dcec8e5980fa6b6e542c3d4670cf",
+    "initial_grants": "d8e971f843cd403c688c810059f3b3615a5bd2302c7730e2f44bc291194f85fe",
+    "model": "08dda3ffbd32a6a1b87793be1c63f051cc2a83672a23a4e5e8cdb0f2cb60a366",
+    "query": "ae84b60dd7be2c8af5c9ad95014a2b63d5c49de25d94f5a753f72986e2e2b8d9"
+  },
+  "events": [
+    ["e01", "query", "A", "reader", "read", null, false],
+    ["e02", "query", "A", "reader", "read", null, true],
+    ["e03", "query", "B", "reader", "read", null, false],
+    ["e04", "query", "B", "reader", "read", null, true],
+    ["e05", "grant", "B", "reader", "read", 21, null],
+    ["e06", "query", "B", "reader", "read", null, true],
+    ["e07", "query", "A", "reader", "read", null, true],
+    ["e08", "revoke", "A", "reader", "read", 11, null],
+    ["e09", "query", "A", "reader", "read", null, true],
+    ["e10", "query", "B", "reader", "read", null, true],
+    ["e11", "revoke", "A", "reader", "read", 13, null],
+    ["e12", "query", "A", "reader", "read", null, true],
+    ["e13", "query", "A", "reader", "read", null, true],
+    ["e14", "grant", "A", "reader", "read", 12, null],
+    ["e15", "query", "A", "reader", "read", null, true],
+    ["e16", "query", "B", "reader", "read", null, true]
+  ]
+}

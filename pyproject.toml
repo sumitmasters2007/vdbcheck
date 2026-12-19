@@ -1,13 +1,19 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vdbcheck"
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.10"
 description = "Offline two-tenant VectorDB reference checker for a fixed set of authorization changes."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/sumitmasters2007/vdbcheck"
+Issues = "https://github.com/sumitmasters2007/vdbcheck/issues"
 
 [project.scripts]
 vdbcheck = "vdbcheck.verify:main"
@@ -16,4 +22,4 @@ vdbcheck = "vdbcheck.verify:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-vdbcheck = ["fixture.json", "source_provenance.json"]
+vdbcheck = ["fixture.json", "manifest.json", "source_provenance.json"]
