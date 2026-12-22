@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vdbcheck · Vector retrieval after permission changes</title>
+<meta name="description" content="Explore a two-tenant permission trace and reproduce vdbcheck's offline vector retrieval tests with Python.">
+<style>
+:root{--ink:#112e29;--text:#435c56;--bg:#f8f9f4;--line:#cfdbd4;--green:#006d52;--mint:#b7f7bc;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{width:min(1120px,90%);margin:auto}
+header,nav,footer,.brand,.cta,.meta,.row,.steps{display:flex;align-items:center}
+header,footer,.meta,.row{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;font-weight:600}
+a:hover{color:#003d2e;text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid #1192cf;outline-offset:5px}
+.brand{gap:11px;font:bold 24px var(--mono);letter-spacing:-1.2px}
+.brand svg{width:35px;height:35px}
+nav{gap:26px;font-size:15px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.04fr 1fr;gap:6%;padding:72px 0 75px;align-items:center}
+h1,h2,h3,p{margin:0}
+.tag,.meta,.label,.step,.version{font:600 12px/1.4 var(--mono);letter-spacing:1.25px;text-transform:uppercase}
+.tag,.step{color:var(--green)}
+h1{font-size:clamp(42px,4.5vw,65px);line-height:1.055;letter-spacing:-.055em;margin:19px 0 21px;text-wrap:balance}
+.lead{color:var(--text);font-size:18px;max-width:48ch}
+.cta{gap:24px;margin:30px 0 18px;flex-wrap:wrap;font-size:16px}
+.button{display:inline-block;padding:13px 19px;background:var(--green);color:white;text-decoration:none;border-radius:7px}
+.button:hover{background:#004f3e;color:white}
+.small{font:14px/1.6 var(--mono);color:var(--text)}
+.trace{background:var(--ink);color:white;border-radius:16px;padding:30px;min-width:0;box-shadow:0 5px 0 #d4e3d7}
+.meta{color:#c1d9ce;gap:6px;flex-wrap:wrap}
+.trace h2{font-size:24px;line-height:1.28;margin:18px 0 8px;letter-spacing:-.7px}
+.help{font-size:15px;color:#bfd4cc}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset .toggle,legend{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.steps{gap:6px;margin:22px 0 20px}
+.steps label{width:33.33%;cursor:pointer;background:#244740;color:#deede6;padding:11px 0;text-align:center;border:1px solid #45625b;border-radius:6px;font-size:14px;line-height:1.32}
+.steps code{display:block;font-size:17px;font-weight:bold;margin-bottom:3px}
+.steps label:hover{border-color:#e5fae4}
+#before:checked~.steps label[for=before],#after:checked~.steps label[for=after],#empty:checked~.steps label[for=empty]{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+#before:focus-visible~.steps label[for=before],#after:focus-visible~.steps label[for=after],#empty:focus-visible~.steps label[for=empty]{outline:3px solid white;outline-offset:2px}
+.state{display:none}
+#before:checked~.one,#after:checked~.two,#empty:checked~.three{display:block}
+.row{padding:12px 0;gap:8px;font-size:15px;border-bottom:1px solid #3e5a52}
+.row code{color:var(--mint);font-size:19px;font-weight:bold}
+.state p{font-size:15px;color:#dfede5;margin:16px 0 0;min-height:3.2em}
+code,pre{font-family:var(--mono)}code{font-size:.94em}p code{font-weight:600}
+.explain,.run,.data{border-top:1px solid var(--line);padding:45px 0;display:grid;grid-template-columns:1fr 1.8fr;gap:6%}
+h2{font-size:clamp(27px,3vw,36px);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:19px;letter-spacing:-.02em;margin:0 0 7px}
+p+p{margin-top:13px}.copy{min-width:0;color:var(--text)}.copy b,.copy strong,.copy h3,.copy code{color:var(--ink)}
+.copy h3:not(:first-child){margin-top:30px}
+.details{margin-top:15px}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer;font-weight:650}
+pre{overflow:auto;background:#e9f0e9;color:var(--ink);font-size:14px;line-height:1.7;padding:16px 18px;border-radius:6px;white-space:pre;margin:12px 0}
+details p{font-size:15px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:0 0 20px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child{text-align:left;padding-left:0;font-weight:500}
+thead th,thead th:first-child{font-weight:700;color:var(--ink)}
+footer{gap:20px;padding:27px 0 36px;border-top:1px solid var(--line);font-size:14px;color:var(--text);flex-wrap:wrap}
+.links{display:flex;gap:22px;flex-wrap:wrap}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:38px;padding:44px 0}.hero h1{max-width:17ch}.lead{max-width:60ch}.trace{width:100%}.state p{min-height:0}.explain,.run,.data{grid-template-columns:1fr;gap:17px;padding:34px 0}}
+@media(max-width:570px){header{padding:18px 0}.brand{font-size:20px;gap:7px}.brand svg{width:29px;height:29px}nav{font-size:14px;gap:15px}nav a:nth-child(2){display:none}.hero{padding:35px 0;gap:30px}h1{font-size:clamp(35px,9.6vw,44px)}.trace{padding:21px 17px}.tag,.meta{font-size:11px;letter-spacing:.7px}.cta{gap:17px;font-size:15px}.button{padding:12px 14px}body,.lead{font-size:16px}.steps label{font-size:13px}.small,pre{font-size:13px}table{font-size:14px}.row{font-size:14px}.row code{font-size:16px}.state p{min-height:4.8em}.links{gap:14px}}
+@media print{.state{display:block!important}.steps,.help,nav{display:none}.trace,.trace *{background:white!important;color:black!important}.hero,.run,.data,.explain{display:block;padding:16px 0}h2{margin-bottom:12px}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#112e29"/><path d="M8 11h12M8 17h8M8 23h5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="m17 22 4 4 8-11" fill="none" stroke="#b7f7bc" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>vdbcheck</div>
+<nav aria-label="Main"><a href="#run">Quick start</a><a href="#results">Results</a><a href="https://github.com/sumitmasters2007/vdbcheck">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div>
+<div class="tag">Vector retrieval testing &nbsp; / &nbsp; v0.1.1</div>
+<h1 id="title">Does a revoked document still show up in search?</h1>
+<p class="lead">vdbcheck replays permission changes and checks every returned ID against an independent calculation and a hand-written answer. Run the example offline with six document chunks and two tenants.</p>
+<div class="cta"><a class="button" href="https://github.com/sumitmasters2007/vdbcheck/releases/tag/v0.1.1">Get v0.1.1 ↗</a><a href="#run">Run the example ↓</a></div>
+<div class="small">Python 3.10+ &nbsp;·&nbsp; MIT &nbsp;·&nbsp; No database needed</div>
+</div>
+<div class="trace">
+<div class="meta"><span>Tenant A &nbsp; / &nbsp; reader</span><span>Top 2</span></div>
+<h2>Same query, different access</h2>
+<p class="help">Select an event to compare the recorded results.</p>
+<fieldset>
+<legend>Query event in the synthetic trace</legend>
+<input class="toggle" type="radio" id="before" name="event">
+<input class="toggle" type="radio" id="after" name="event" checked>
+<input class="toggle" type="radio" id="empty" name="event">
+<div class="steps"><label for="before"><code>e07</code>Before</label><label for="after"><code>e09</code>After first</label><label for="empty"><code>e12</code>After both</label></div>
+<div class="state one">
+<div class="row"><span>Eligible chunks</span><code>11, 13</code></div>
+<div class="row"><span>Returned by both modes</span><code>[11, 13]</code></div>
+<p>Before either revocation, the reader can access chunks 11 and 13. The search returns both in order of distance.</p>
+</div>
+<div class="state two">
+<div class="row"><span>Eligible chunks</span><code>13</code></div>
+<div class="row"><span>Returned by both modes</span><code>[13]</code></div>
+<p>Event e08 revoked access to chunk 11. The next search returns only chunk 13, even though the query asks for two results.</p>
+</div>
+<div class="state three">
+<div class="row"><span>Eligible chunks</span><code>None</code></div>
+<div class="row"><span>Returned by both modes</span><code>[]</code></div>
+<p>Event e11 revoked access to chunk 13 as well. An empty list is now the correct answer.</p>
+</div>
+</fieldset>
+</div>
+</section>
+<section class="explain">
+<h2>What full recall can miss</h2>
+<div class="copy"><p>At <code>e09</code>, both modes return <code>[13]</code>. Imagine a search returned <code>[13, 11]</code> instead. It would find the only eligible chunk and score <strong>100% recall</strong>, yet it would also expose a revoked chunk.</p>
+<p>vdbcheck checks the entire ordered list, including extra IDs, duplicates and empty results. <a href="https://github.com/sumitmasters2007/vdbcheck/blob/v0.1.1/src/vdbcheck/fixture.json">Inspect all 16 events ↗</a></p></div>
+</section>
+<section class="run" id="run">
+<h2>Run the example</h2>
+<div class="copy">
+<h3>1. Download three files</h3>
+<p>In the <a href="https://github.com/sumitmasters2007/vdbcheck/releases/tag/v0.1.1">v0.1.1 release assets</a>, save the Python wheel (<code>.whl</code>), <code>order_e01.json</code> and <code>SHA256SUMS.txt</code> in a new, empty folder. Open a terminal there with Python 3.10 or later.</p>
+<h3>2. Verify, install and run</h3>
+<p>Compare both SHA-256 values with the matching filenames in the checksum file. Continue only if both match.</p>
+<div class="details">
+<details><summary>Windows · PowerShell</summary>
+<pre tabindex="0">Get-FileHash .&#92;*.whl, .&#92;order_e01.json -Algorithm SHA256 | Format-List
+Get-Content .&#92;SHA256SUMS.txt</pre>
+<p>After comparing the hashes, install the wheel.</p>
+<pre tabindex="0">py -3 -m venv env
+.&#92;env&#92;Scripts&#92;python.exe -m pip install --no-index --no-deps .&#92;vdbcheck-0.1.1-py3-none-any.whl
+$cli = ".&#92;env&#92;Scripts&#92;vdbcheck.exe"</pre>
+<p>Run each line in order and check each exit code before continuing.</p>
+<pre tabindex="0">&amp; $cli --out run.json
+$LASTEXITCODE
+Copy-Item run.json pass.json
+&amp; $cli --fixture order_e01.json --out run.json
+$LASTEXITCODE
+Copy-Item run.json fail.json
+(Get-Content fail.json -Raw | ConvertFrom-Json).failure
+&amp; $cli --out run.json
+$LASTEXITCODE
+foreach ($f in "pass.json","fail.json","run.json") {
+  Get-Content $f -Raw | ConvertFrom-Json | Select-Object status,run_id
+}</pre></details>
+<details><summary>Linux · macOS</summary>
+<pre tabindex="0"># Linux
+sha256sum *.whl order_e01.json
+# macOS
+shasum -a 256 *.whl order_e01.json</pre>
+<p>Use the command for your system. Compare its output with the file below.</p>
+<pre tabindex="0">cat SHA256SUMS.txt</pre>
+<p>After comparing the hashes, install the wheel and run each line in an interactive shell. Check each exit code before continuing.</p>
+<pre tabindex="0">python3 -m venv env
+env/bin/python -m pip install --no-index --no-deps ./vdbcheck-0.1.1-py3-none-any.whl
+env/bin/vdbcheck --out run.json
+echo $?
+cp run.json pass.json
+env/bin/vdbcheck --fixture order_e01.json --out run.json
+echo $?
+cp run.json fail.json
+cat fail.json
+env/bin/vdbcheck --out run.json
+echo $?
+grep -E '"(status|run_id)"' pass.json fail.json run.json</pre></details>
+</div>
+<h3>3. Check the three verdicts</h3>
+<p>Expect <strong>PASS (0) → FAIL (1) → PASS (0)</strong>. Each report must have a different <code>run_id</code> matching its console output. Use one writable output path and run one command at a time.</p>
+<p>The middle run deliberately reverses the expected order at <code>e01</code>. In <code>fail.json</code>, the search and reference both return <code>[11, 13]</code>. The altered expectation is <code>[13, 11]</code>. Restoring the original input gives a fresh pass.</p>
+</div>
+</section>
+<section class="data" id="results">
+<h2>Results on the fixed trace</h2>
+<div class="copy">
+<table aria-label="Results per mode for one normal run">
+<thead><tr><th scope="col">Measure</th><th scope="col">No cache</th><th scope="col">Recheck</th></tr></thead>
+<tbody>
+<tr><th scope="row">Queries</th><td>12</td><td>12</td></tr>
+<tr><th scope="row">Permission changes</th><td>4</td><td>4</td></tr>
+<tr><th scope="row">Ordered matches</th><td>12</td><td>12</td></tr>
+<tr><th scope="row">Empty answers</th><td>2</td><td>2</td></tr>
+<tr><th scope="row">Answers with ineligible IDs</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">Cache hits</th><td>0</td><td>10</td></tr>
+<tr><th scope="row">Exact searches</th><td>12</td><td>12</td></tr>
+</tbody>
+</table>
+<p>The recheck mode repeats the exact search even on a cache hit. The counts describe a single synthetic trace and provide no evidence of a speedup.</p>
+<p>This example uses serial, in-memory retrieval. It does not test a live database, approximate search, concurrent updates or production security.</p>
+<p><a href="https://github.com/sumitmasters2007/vdbcheck/releases/tag/v0.1.1">Release and evidence.zip ↗</a> &nbsp;·&nbsp; <a href="https://github.com/sumitmasters2007/vdbcheck/blob/v0.1.1/README.md#read-the-json">Report guide ↗</a></p>
+</div>
+</section>
+<section class="data">
+<h2>Share a test result</h2>
+<div class="copy"><p>Could you identify the revoked chunk and explain the intentional failure using the README alone? <a href="https://github.com/sumitmasters2007/vdbcheck/issues">Report a problem on GitHub</a> with your OS, Python version, event ID, expected and actual results, and the first step that caused difficulty. Use only synthetic data and remove private paths and credentials.</p></div>
+</section>
+</main>
+<footer><span>© 2026 The vdbcheck contributors</span><div class="links"><a href="https://github.com/sumitmasters2007/vdbcheck/blob/v0.1.1/LICENSE">MIT license</a><a href="https://github.com/sumitmasters2007/vdbcheck/tree/de7e49a87b6eeba1d4e93de58e671c139fd9ca02">Source · de7e49a</a><a href="https://github.com/sumitmasters2007/vdbcheck/blob/v0.1.1/CONTRIBUTING.md">Contribute</a></div></footer>
+</body>
+</html>
